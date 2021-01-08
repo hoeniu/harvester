@@ -24,6 +24,8 @@ type PreferenceExpansion interface{}
 
 type SettingExpansion interface{}
 
+type UpgradeExpansion interface{}
+
 type UserExpansion interface{}
 
 type VirtualMachineBackupExpansion interface{}
