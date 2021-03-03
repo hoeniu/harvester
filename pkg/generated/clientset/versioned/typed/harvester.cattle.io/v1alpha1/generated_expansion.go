@@ -26,7 +26,13 @@ type SettingExpansion interface{}
 
 type UserExpansion interface{}
 
+type VirtualMachineBackupExpansion interface{}
+
+type VirtualMachineBackupContentExpansion interface{}
+
 type VirtualMachineImageExpansion interface{}
+
+type VirtualMachineRestoreExpansion interface{}
 
 type VirtualMachineTemplateExpansion interface{}
 
