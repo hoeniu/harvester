@@ -9,6 +9,14 @@ Harvester is an open source [hyper-converged infrastructure](https://en.wikipedi
 
 ![harvester-ui](./docs/assets/dashboard.png)
 
+## Dev-开发
+编译主机本地需要VPN 
+1. make build
+2. make package 
+3. 进入package目录，看是否生成harvester二进制文件
+执行 docker build -t harvester:dev . 即可
+
+
 ## Overview
 Harvester implements HCI on bare metal servers. Harvester is designed to use local, direct attached storage instead of complex external SANs. It ships as an integrated bootable appliance image that can be deployed directly to servers through an ISO or PXE boot artifact.  
 
