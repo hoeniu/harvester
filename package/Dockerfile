@@ -1,4 +1,4 @@
-FROM bj-sm-ai-registry.cn-beijing.cr.aliyuncs.com/ai-deploy/common/bci-base:15.4
+FROM bj-sm-ai-registry.cn-beijing.cr.aliyuncs.com/cubeml-public/bci-base:15.4
 
 # nfs-client is needed by the dep https://github.com/longhorn/backupstore to check backup store availability.
 RUN zypper -n rm container-suseconnect && \
@@ -44,3 +44,4 @@ RUN chmod +x /usr/bin/entrypoint.sh
 
 VOLUME /var/lib/harvester/harvester
 ENTRYPOINT ["entrypoint.sh"]
+
