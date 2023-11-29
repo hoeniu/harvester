@@ -1,7 +1,7 @@
-FROM bj-sm-ai-registry.cn-beijing.cr.aliyuncs.com/ai-deploy/common/releases-green:luet-toolchain-0.21.2 as luet
-FROM bj-sm-ai-registry.cn-beijing.cr.aliyuncs.com/ai-deploy/common/elemental-cli:v0.2.5 as elemental
+FROM bj-sm-ai-registry.cn-beijing.cr.aliyuncs.com/cubeml-public/releases-green:luet-toolchain-0.21.2 as luet
+FROM bj-sm-ai-registry.cn-beijing.cr.aliyuncs.com/cubeml-public/elemental-cli:v0.2.5 as elemental
 
-FROM bj-sm-ai-registry.cn-beijing.cr.aliyuncs.com/ai-deploy/common/golang:1.18.3-buster
+FROM bj-sm-ai-registry.cn-beijing.cr.aliyuncs.com/cubeml-public/golang:1.18.3-buster
 
 ARG DAPPER_HOST_ARCH
 ENV ARCH $DAPPER_HOST_ARCH
