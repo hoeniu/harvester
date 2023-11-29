@@ -19,21 +19,22 @@ if [[ -z "$DIRTY" && -n "$GIT_TAG" ]]; then
     # If the release does not come with a corresponding minimum upgradable version, the build will error out.
     MIN_UPGRADABLE_VERSION=$(yq -e e ".versions | map(select(.name == \"$VERSION\")) | .[0].minUpgradableVersion" "${PACKAGE_DIR}"/upgrade-matrix.yaml)
 else
-    VERSION="${COMMIT}${DIRTY}"
+    VERSION="${COMMIT}"
     # Dev builds do not come with this restriction.
     MIN_UPGRADABLE_VERSION=""
 fi
 
 # Chart tag.
-if [[ -z "$DIRTY" && -n "$GIT_TAG" ]]; then
-    IMAGE_PUSH_TAG="${GIT_TAG}"
-    APP_VERSION="${GIT_TAG}"
-    CHART_VERSION="${GIT_TAG}"
-else
-    IMAGE_PUSH_TAG="${COMMIT_BRANCH}-head"
-    APP_VERSION="${COMMIT_BRANCH}-${COMMIT}${DIRTY}"
-    CHART_VERSION="v0.0.0-${COMMIT_BRANCH_FORMATTED}-${COMMIT}${DIRTY}"
-fi
+# if [[ -z "$DIRTY" && -n "$GIT_TAG" ]]; then
+#     IMAGE_PUSH_TAG="${GIT_TAG}"
+#     APP_VERSION="${GIT_TAG}"
+#     CHART_VERSION="${GIT_TAG}"
+# else
+#     IMAGE_PUSH_TAG="${COMMIT_BRANCH}-head"
+#     APP_VERSION="${COMMIT_BRANCH}-${COMMIT}${DIRTY}"
+#     CHART_VERSION="v0.0.0-${COMMIT_BRANCH_FORMATTED}-${COMMIT}${DIRTY}"
+# fi
+IMAGE_PUSH_TAG="${VERSION}"
 
 # Drop the v prefix for Chart Version to follow existing pattern.
 CHART_VERSION="$(echo ${CHART_VERSION} | sed -E 's/^v//')"
