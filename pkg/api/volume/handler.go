@@ -108,6 +108,7 @@ func (h *ActionHandler) exportVolume(ctx context.Context, imageNamespace, imageD
 			GenerateName: "image-",
 			Namespace:    imageNamespace,
 			Annotations:  map[string]string{},
+			Labels:       util.SourceNameLabels(pvcName),
 		},
 		Spec: harvesterv1.VirtualMachineImageSpec{
 			DisplayName:  imageDisplayName,
@@ -247,6 +248,7 @@ func (h *ActionHandler) clone(ctx context.Context, pvcNamespace, pvcName, newPVC
 			Name:        newPVCName,
 			Namespace:   pvcNamespace,
 			Annotations: map[string]string{},
+			Labels:      util.SourceNameLabels(pvcName),
 		},
 		Spec: corev1.PersistentVolumeClaimSpec{
 			AccessModes:      pvc.Spec.AccessModes,
@@ -312,6 +314,7 @@ func (h *ActionHandler) snapshot(ctx context.Context, pvcNamespace, pvcName, sna
 				util.AnnotationStorageClassName:   *pvc.Spec.StorageClassName,
 				util.AnnotationStorageProvisioner: provisioner,
 			},
+			Labels: util.SourceNameLabels(pvcName),
 			OwnerReferences: []metav1.OwnerReference{
 				{
 					APIVersion: pvcAPIVersion,
