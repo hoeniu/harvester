@@ -107,6 +107,7 @@ func (h *ActionHandler) restore(ctx context.Context, snapshotNamespace, snapshot
 			Name:        newPVCName,
 			Namespace:   snapshotNamespace,
 			Annotations: map[string]string{},
+			Labels:      util.VolumeActionLabels(snapshotName, volumeSnapshot.Labels),
 		},
 		Spec: corev1.PersistentVolumeClaimSpec{
 			AccessModes:      accessModes,

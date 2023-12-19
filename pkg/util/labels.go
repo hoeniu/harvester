@@ -12,7 +12,7 @@ func SourceNameLabels(name string) map[string]string {
 	}
 }
 
-// VolumeActionLabels when clone/snapshot volume, add source-name and disk/data_volume labels
+// VolumeActionLabels when clone/snapshot/restore volume, add source-name and disk/data_volume labels
 func VolumeActionLabels(sourceName string, sourceLabel map[string]string) map[string]string {
 	labels := SourceNameLabels(sourceName)
 	if sourceLabel != nil {
