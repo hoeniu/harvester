@@ -248,7 +248,7 @@ func (h *ActionHandler) clone(ctx context.Context, pvcNamespace, pvcName, newPVC
 			Name:        newPVCName,
 			Namespace:   pvcNamespace,
 			Annotations: map[string]string{},
-			Labels:      util.SourceNameLabels(pvcName),
+			Labels:      util.VolumeActionLabels(pvcName, pvc.Labels),
 		},
 		Spec: corev1.PersistentVolumeClaimSpec{
 			AccessModes:      pvc.Spec.AccessModes,
@@ -314,7 +314,7 @@ func (h *ActionHandler) snapshot(ctx context.Context, pvcNamespace, pvcName, sna
 				util.AnnotationStorageClassName:   *pvc.Spec.StorageClassName,
 				util.AnnotationStorageProvisioner: provisioner,
 			},
-			Labels: util.SourceNameLabels(pvcName),
+			Labels: util.VolumeActionLabels(pvcName, pvc.Labels),
 			OwnerReferences: []metav1.OwnerReference{
 				{
 					APIVersion: pvcAPIVersion,
