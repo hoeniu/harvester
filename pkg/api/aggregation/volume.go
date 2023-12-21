@@ -181,11 +181,17 @@ func isVmVolume(pvc *corev1.PersistentVolumeClaim) bool {
 		return false
 	}
 
-	for k := range pvc.Annotations {
-		if strings.Contains(k, "harvesterhci.io") {
+	for _, v := range pvc.ManagedFields {
+		if v.Manager == "harvester" {
 			return true
 		}
 	}
+
+	// for k := range pvc.Annotations {
+	// 	if strings.Contains(k, "harvesterhci.io") {
+	// 		return true
+	// 	}
+	// }
 
 	for k := range pvc.Labels {
 		if k == util.LabelDiskDataVolume {
