@@ -52,7 +52,7 @@ func (h *VMDetailAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.R
 		// 获取镜像信息
 
 		pvcID := vm.Spec.Template.Spec.Volumes[0].PersistentVolumeClaim.ClaimName
-		pvc, err := h.pvcCache.Get(pvcID, namespace)
+		pvc, err := h.pvcCache.Get(namespace, pvcID)
 		if err != nil {
 			util.ResponseError(rw, 400, err)
 			continue
