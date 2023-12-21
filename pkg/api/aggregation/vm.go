@@ -57,7 +57,7 @@ func (h *VMDetailAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.R
 		volumeClaimTemplatesStr := vm.Annotations[util.AnnotationVolumeClaimTemplates]
 		volume := h.GetVolumeClaimTemplates(volumeClaimTemplatesStr)
 		if len(volume) == 0 {
-			util.ResponseError(rw, 400, fmt.Errorf("vm need one voluem"))
+			util.ResponseError(rw, 400, fmt.Errorf("%s vm need one voluem", vm.Name))
 			continue
 		}
 		imageID := volume[0].ObjectMeta.Annotations["harvesterhci.io/imageId"]
