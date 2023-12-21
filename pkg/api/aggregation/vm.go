@@ -51,7 +51,7 @@ func (h *VMDetailAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.R
 
 	for _, vm := range vms {
 		// 获取镜像信息
-		volumeClaimTemplatesStr := vm.Annotations[fmt.Sprintf("%s/%s", "harvesterhci.io", util.AnnotationVolumeClaimTemplates)]
+		volumeClaimTemplatesStr := vm.Annotations[util.AnnotationVolumeClaimTemplates]
 		volume := h.GetVolumeClaimTemplates(volumeClaimTemplatesStr)
 		if len(volume) == 0 {
 			util.ResponseError(rw, 400, fmt.Errorf("vm need one voluem"))
