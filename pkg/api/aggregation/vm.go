@@ -48,21 +48,24 @@ func (h *VMDetailAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.R
 	namespace := util.EncodeVars(mux.Vars(r))["namespace"]
 
 	vms, err := h.vmCache.List(namespace, labels.Everything())
-
+	if err != nil {
+		util.ResponseError(rw, 400, err)
+	}
 	for _, vm := range vms {
 		// 获取镜像信息
-		volumeClaimTemplatesStr := vm.Annotations[fmt.Sprintf("%s/%s", "harvesterhci.io", util.AnnotationVolumeClaimTemplates)]
+		logrus.Info(vm.Annotations)
+		volumeClaimTemplatesStr := vm.Annotations[util.AnnotationVolumeClaimTemplates]
 		volume := h.GetVolumeClaimTemplates(volumeClaimTemplatesStr)
 		if len(volume) == 0 {
-			util.ResponseError(rw, 400, fmt.Errorf("vm need one voluem"))
-			return
+			util.ResponseError(rw, 400, fmt.Errorf("%s vm need one voluem", vm.Name))
+			continue
 		}
 		imageID := volume[0].ObjectMeta.Annotations["harvesterhci.io/imageId"]
 		imageNamespace, imageName := h.ParseImageID(imageID)
 		vmImage, err := h.vmImageCache.Get(imageNamespace, imageName)
 		if err != nil {
 			util.ResponseError(rw, 400, err)
-			return 
+			continue
 		}
 		vm.ObjectMeta.Annotations[SYSTEM] = vmImage.ObjectMeta.Labels["harvesterhci.io/os-type"]
 
@@ -70,18 +73,16 @@ func (h *VMDetailAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.R
 		// vmi, err := h.vmICache.Get(vm.Name, namespace)
 	}
 
-	if err != nil {
-		util.ResponseError(rw, 400, err)
-	}
 	util.ResponseOKWithBody(rw, map[string]interface{}{
 		"apiVersion": "kubevirt.io/v1",
-		"items": vms,
-		"kind": "VirtualMachineInstanceList",
-	  })
+		"items":      vms,
+		"kind":       "VirtualMachineInstanceList",
+	})
 }
 
 func (h *VMDetailAggregationHandler) GetVolumeClaimTemplates(volumeClaimTemplatesStr string) []corev1.PersistentVolumeClaim {
 	res := make([]corev1.PersistentVolumeClaim, 0)
+	logrus.Info("volumeClaimTemplatesStr: ", volumeClaimTemplatesStr)
 	err := json.Unmarshal([]byte(volumeClaimTemplatesStr), &res)
 	if err != nil {
 		logrus.Info("unmarshal volume error: ", err)
