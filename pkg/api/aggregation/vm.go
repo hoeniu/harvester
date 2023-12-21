@@ -48,7 +48,9 @@ func (h *VMDetailAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.R
 	namespace := util.EncodeVars(mux.Vars(r))["namespace"]
 
 	vms, err := h.vmCache.List(namespace, labels.Everything())
-
+	if err != nil {
+		util.ResponseError(rw, 400, err)
+	}
 	for _, vm := range vms {
 		// 获取镜像信息
 		logrus.Info(vm.Annotations)
@@ -71,9 +73,6 @@ func (h *VMDetailAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.R
 		// vmi, err := h.vmICache.Get(vm.Name, namespace)
 	}
 
-	if err != nil {
-		util.ResponseError(rw, 400, err)
-	}
 	util.ResponseOKWithBody(rw, map[string]interface{}{
 		"apiVersion": "kubevirt.io/v1",
 		"items":      vms,
