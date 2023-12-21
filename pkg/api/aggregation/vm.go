@@ -51,6 +51,7 @@ func (h *VMDetailAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.R
 
 	for _, vm := range vms {
 		// 获取镜像信息
+		logrus.Info(vm.Annotations)
 		volumeClaimTemplatesStr := vm.Annotations[util.AnnotationVolumeClaimTemplates]
 		volume := h.GetVolumeClaimTemplates(volumeClaimTemplatesStr)
 		if len(volume) == 0 {
