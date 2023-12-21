@@ -12,6 +12,7 @@ import (
 	ctlkubevirtv1 "github.com/harvester/harvester/pkg/generated/controllers/kubevirt.io/v1"
 	"github.com/harvester/harvester/pkg/util"
 	ctlcorev1 "github.com/rancher/wrangler/pkg/generated/controllers/core/v1"
+	"github.com/sirupsen/logrus"
 	"k8s.io/apimachinery/pkg/labels"
 )
 
@@ -50,9 +51,11 @@ func (h *VMDetailAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.R
 	}
 	for _, vm := range vms {
 		// 获取镜像信息
-
 		pvcID := vm.Spec.Template.Spec.Volumes[0].PersistentVolumeClaim.ClaimName
+		logrus.Infof("pvcid: %s", pvcID)
 		pvc, err := h.pvcCache.Get(namespace, pvcID)
+		logrus.Infof("pvc: %s", pvc)
+
 		if err != nil {
 			util.ResponseError(rw, 400, err)
 			continue
