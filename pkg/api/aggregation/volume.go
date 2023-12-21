@@ -134,8 +134,9 @@ func (v *VolumeAggregationHandler) list(namespace, labelSelectorStr string, limi
 		}
 		pvc = v.addVmStatusLabel(pvc)
 		data = append(data, &Pvc{
-			Kind:       "PersistentVolumeClaim",
-			ApiVersion: "v1",
+			Kind:                  "PersistentVolumeClaim",
+			ApiVersion:            "v1",
+			PersistentVolumeClaim: *pvc,
 		})
 	}
 
