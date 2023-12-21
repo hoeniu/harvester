@@ -62,7 +62,7 @@ func (h *VMDetailAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.R
 		vmImage, err := h.vmImageCache.Get(imageNamespace, imageName)
 		if err != nil {
 			util.ResponseError(rw, 400, err)
-			return 
+			return
 		}
 		vm.ObjectMeta.Annotations[SYSTEM] = vmImage.ObjectMeta.Labels["harvesterhci.io/os-type"]
 
@@ -75,13 +75,14 @@ func (h *VMDetailAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.R
 	}
 	util.ResponseOKWithBody(rw, map[string]interface{}{
 		"apiVersion": "kubevirt.io/v1",
-		"items": vms,
-		"kind": "VirtualMachineInstanceList",
-	  })
+		"items":      vms,
+		"kind":       "VirtualMachineInstanceList",
+	})
 }
 
 func (h *VMDetailAggregationHandler) GetVolumeClaimTemplates(volumeClaimTemplatesStr string) []corev1.PersistentVolumeClaim {
 	res := make([]corev1.PersistentVolumeClaim, 0)
+	logrus.Info("volumeClaimTemplatesStr: ", volumeClaimTemplatesStr)
 	err := json.Unmarshal([]byte(volumeClaimTemplatesStr), &res)
 	if err != nil {
 		logrus.Info("unmarshal volume error: ", err)
