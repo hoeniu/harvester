@@ -48,3 +48,9 @@ func EncodeVars(vars map[string]string) map[string]string {
 	}
 	return escapedVars
 }
+
+func ResponseErrorWithBody(rw http.ResponseWriter, obj interface{}, statusCode int) {
+	// rw.Header().Set("Content-type", "application/json")
+	rw.WriteHeader(statusCode)
+	_, _ = rw.Write(ResponseBody(obj))
+}
