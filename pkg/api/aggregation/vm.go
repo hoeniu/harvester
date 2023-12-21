@@ -8,11 +8,11 @@ import (
 
 	"github.com/gorilla/mux"
 	"github.com/harvester/harvester/pkg/config"
-	"github.com/harvester/harvester/pkg/util"
-	"k8s.io/apimachinery/pkg/labels"
-
 	ctlharvesterv1 "github.com/harvester/harvester/pkg/generated/controllers/harvesterhci.io/v1beta1"
 	ctlkubevirtv1 "github.com/harvester/harvester/pkg/generated/controllers/kubevirt.io/v1"
+	"github.com/harvester/harvester/pkg/util"
+	ctlcorev1 "github.com/rancher/wrangler/pkg/generated/controllers/core/v1"
+	"k8s.io/apimachinery/pkg/labels"
 )
 
 const (
@@ -25,6 +25,7 @@ type VMDetailAggregationHandler struct {
 	vmCache      ctlkubevirtv1.VirtualMachineCache
 	vmICache     ctlkubevirtv1.VirtualMachineInstanceCache
 	vmImageCache ctlharvesterv1.VirtualMachineImageCache
+	pvcCache     ctlcorev1.PersistentVolumeClaimCache
 	httpClient   *http.Client
 }
 
@@ -50,9 +51,15 @@ func (h *VMDetailAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.R
 	for _, vm := range vms {
 		// 获取镜像信息
 
-		imageID := vm.Spec.Template.Spec.Volumes[0].PersistentVolumeClaim.ClaimName
-		imageNamespace, imageName := h.ParseImageID(imageID)
-		vmImage, err := h.vmImageCache.Get(imageNamespace, imageName)
+		pvcID := vm.Spec.Template.Spec.Volumes[0].PersistentVolumeClaim.ClaimName
+		pvc, err := h.pvcCache.Get(pvcID, namespace)
+		if err != nil {
+			util.ResponseError(rw, 400, err)
+			continue
+		}
+		imageIDStr := pvc.ObjectMeta.Annotations["harvesterhci.io/imageId"]
+		imageNamespace, imageID := h.ParseImageID(imageIDStr)
+		vmImage, err := h.vmImageCache.Get(imageNamespace, imageID)
 		if err != nil {
 			util.ResponseError(rw, 400, err)
 			continue
