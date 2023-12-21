@@ -9,7 +9,6 @@ import (
 	"github.com/harvester/harvester/pkg/util"
 	"k8s.io/apimachinery/pkg/labels"
 
-	ctlharvesterv1 "github.com/harvester/harvester/pkg/generated/controllers/harvesterhci.io/v1beta1"
 	ctlkubevirtv1 "github.com/harvester/harvester/pkg/generated/controllers/kubevirt.io/v1"
 )
 
