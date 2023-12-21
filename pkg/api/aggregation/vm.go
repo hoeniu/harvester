@@ -56,14 +56,14 @@ func (h *VMDetailAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.R
 		volume := h.GetVolumeClaimTemplates(volumeClaimTemplatesStr)
 		if len(volume) == 0 {
 			util.ResponseError(rw, 400, fmt.Errorf("vm need one voluem"))
-			return
+			continue
 		}
 		imageID := volume[0].ObjectMeta.Annotations["harvesterhci.io/imageId"]
 		imageNamespace, imageName := h.ParseImageID(imageID)
 		vmImage, err := h.vmImageCache.Get(imageNamespace, imageName)
 		if err != nil {
 			util.ResponseError(rw, 400, err)
-			return
+			continue
 		}
 		vm.ObjectMeta.Annotations[SYSTEM] = vmImage.ObjectMeta.Labels["harvesterhci.io/os-type"]
 
