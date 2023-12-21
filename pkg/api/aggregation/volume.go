@@ -51,6 +51,7 @@ func (v *VolumeAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.Req
 	namespace := vars["namespace"]
 	name := vars["name"]
 	labelSelector := vars["labelSelector"]
+	logrus.Infof("labelSelector:%s", labelSelector)
 	var limit int
 	limit, _ = strconv.Atoi(vars["limit"])
 	var data interface{}
@@ -112,7 +113,7 @@ func (v *VolumeAggregationHandler) list(namespace, labelSelectorStr string, limi
 			return nil, err
 		}
 	} else {
-		selector = labels.NewSelector()
+		selector = labels.Everything()
 	}
 
 	pvcs, err := v.pvcCache.List(namespace, selector)
