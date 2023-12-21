@@ -4,6 +4,8 @@ const (
 	LabelSourceName = "source-name"
 	// LabelDiskDataVolume true for data volume,false or empty for system volume
 	LabelDiskDataVolume = "disk/data_volume"
+
+	LabelVmStatus = "vm/status"
 )
 
 func SourceNameLabels(name string) map[string]string {
