@@ -36,6 +36,7 @@ func NewVMDetailAggregationHandler(scaled *config.Scaled, option config.Options)
 		vmCache:      scaled.VirtFactory.Kubevirt().V1().VirtualMachine().Cache(),
 		vmICache:     scaled.VirtFactory.Kubevirt().V1().VirtualMachineInstance().Cache(),
 		vmImageCache: scaled.HarvesterFactory.Harvesterhci().V1beta1().VirtualMachineImage().Cache(),
+		pvcCache:     scaled.CoreFactory.Core().V1().PersistentVolumeClaim().Cache(),
 		httpClient: &http.Client{
 			Timeout: 24 * time.Hour,
 		},
@@ -52,10 +53,7 @@ func (h *VMDetailAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.R
 	for _, vm := range vms {
 		// 获取镜像信息
 		pvcID := vm.Spec.Template.Spec.Volumes[0].PersistentVolumeClaim.ClaimName
-		logrus.Infof("pvcid: %s", pvcID)
 		pvc, err := h.pvcCache.Get(namespace, pvcID)
-		logrus.Infof("pvc: %s", pvc)
-
 		if err != nil {
 			util.ResponseError(rw, 400, err)
 			continue
