@@ -81,7 +81,7 @@ func (h *VMDetailAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.R
 }
 
 func (h *VMDetailAggregationHandler) GetVolumeClaimTemplates(volumeClaimTemplatesStr string) []corev1.PersistentVolumeClaim {
-	res := []corev1.PersistentVolumeClaim{}
+	res := make([]corev1.PersistentVolumeClaim, 0)
 	err := json.Unmarshal([]byte(volumeClaimTemplatesStr), &res)
 	if err != nil {
 		logrus.Info("unmarshal volume error: ", err)
