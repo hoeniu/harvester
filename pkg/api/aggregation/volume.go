@@ -50,7 +50,10 @@ func (v *VolumeAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.Req
 	vars := util.EncodeVars(mux.Vars(r))
 	namespace := vars["namespace"]
 	name := vars["name"]
-	labelSelector := vars["labelSelector"]
+	// labelSelector := vars["labelSelector"]
+
+	labelSelector := r.URL.Query().Get("labelSelector")
+
 	logrus.Infof("labelSelector:%s", labelSelector)
 	var limit int
 	limit, _ = strconv.Atoi(vars["limit"])
@@ -61,45 +64,47 @@ func (v *VolumeAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.Req
 	} else {
 		data, err = v.get(namespace, name)
 	}
-	var status int
-	status = http.StatusOK
+
 	if err != nil {
+		var status int
 		logrus.Errorf("server http error:%v", err)
 		status = http.StatusInternalServerError
 		if apierrors.IsNotFound(err) {
 			status = http.StatusNotFound
 		}
-		data = NewErrorResponse(err.Error(), status)
+
+		errResp := NewErrorResponse(err.Error(), status)
+		util.ResponseErrorWithBody(rw, errResp, status)
+		return
 	}
 
 	if data != nil {
-		bytes, err := json.Marshal(data)
-		if err != nil {
-			logrus.Errorf("failed to marshal data: %v", err)
-			status = http.StatusInternalServerError
-		} else {
-			rw.Write(bytes)
-		}
+		util.ResponseOKWithBody(rw, data)
+		return
 	}
-
-	rw.WriteHeader(status)
 
 }
 
-func (v *VolumeAggregationHandler) get(namespace, name string) (*corev1.PersistentVolumeClaim, error) {
+func (v *VolumeAggregationHandler) get(namespace, name string) (*Pvc, error) {
+	p := &Pvc{
+		Kind:       "PersistentVolumeClaim",
+		ApiVersion: "v1",
+	}
 	pvc, err := v.pvcCache.Get(namespace, name)
 	if err != nil {
 		logrus.Errorf("get pvc error:%v, namespace:%s, name:%s", err, namespace, name)
+		return nil, err
 	}
+	p.PersistentVolumeClaim = *pvc
 	if !isVmVolume(pvc) {
-		return pvc, nil
+		return p, nil
 	}
 
-	pvc = v.addVmStatusLabel(pvc)
-	return pvc, nil
+	p.PersistentVolumeClaim = *(v.addVmStatusLabel(pvc))
+	return p, nil
 }
 
-func (v *VolumeAggregationHandler) list(namespace, labelSelectorStr string, limit int) ([]*corev1.PersistentVolumeClaim, error) {
+func (v *VolumeAggregationHandler) list(namespace, labelSelectorStr string, limit int) (*PvcList, error) {
 	var selector labels.Selector
 	if labelSelectorStr != "" {
 		labelSelector, err := metav1.ParseToLabelSelector(labelSelectorStr)
@@ -122,13 +127,17 @@ func (v *VolumeAggregationHandler) list(namespace, labelSelectorStr string, limi
 		return nil, err
 	}
 
-	var data []*corev1.PersistentVolumeClaim
+	var data []*Pvc
 	for _, pvc := range pvcs {
 		if !isVmVolume(pvc) {
 			continue
 		}
 		pvc = v.addVmStatusLabel(pvc)
-		data = append(data, pvc)
+		data = append(data, &Pvc{
+			Kind:                  "PersistentVolumeClaim",
+			ApiVersion:            "v1",
+			PersistentVolumeClaim: *pvc,
+		})
 	}
 
 	if limit != 0 {
@@ -137,7 +146,11 @@ func (v *VolumeAggregationHandler) list(namespace, labelSelectorStr string, limi
 		}
 	}
 
-	return data, nil
+	return &PvcList{
+		Kind:       "PersistentVolumeClaimList",
+		ApiVersion: "v1",
+		Items:      data,
+	}, nil
 }
 
 func (v *VolumeAggregationHandler) addVmStatusLabel(pvc *corev1.PersistentVolumeClaim) *corev1.PersistentVolumeClaim {

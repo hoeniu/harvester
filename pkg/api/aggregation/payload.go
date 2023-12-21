@@ -1,5 +1,9 @@
 package aggregation
 
+import (
+	corev1 "k8s.io/api/core/v1"
+)
+
 type ErrorResponse struct {
 	Type  string `json:"type"`
 	Links interface {
@@ -17,4 +21,16 @@ func NewErrorResponse(msg string, status int) *ErrorResponse {
 		Message: msg,
 		Status:  status,
 	}
+}
+
+type Pvc struct {
+	Kind       string `json:"kind"`
+	ApiVersion string `json:"apiVersion"`
+	corev1.PersistentVolumeClaim
+}
+
+type PvcList struct {
+	Kind       string `json:"kind"`
+	ApiVersion string `json:"apiVersion"`
+	Items      []*Pvc `json:"items"`
 }
