@@ -20,7 +20,7 @@ const (
 	VOLUME = "harvesterhci.io/volumeClaimTemplates"
 )
 
-type VMDetailAggregationHandler struct {
+type VMListAggregationHandler struct {
 	context      context.Context
 	vmCache      ctlkubevirtv1.VirtualMachineCache
 	vmICache     ctlkubevirtv1.VirtualMachineInstanceCache
@@ -29,8 +29,8 @@ type VMDetailAggregationHandler struct {
 	httpClient   *http.Client
 }
 
-func NewVMDetailAggregationHandler(scaled *config.Scaled, option config.Options) *VMDetailAggregationHandler {
-	return &VMDetailAggregationHandler{
+func NewVMListAggregationHandler(scaled *config.Scaled, option config.Options) *VMListAggregationHandler {
+	return &VMListAggregationHandler{
 		context:      scaled.Ctx,
 		vmCache:      scaled.VirtFactory.Kubevirt().V1().VirtualMachine().Cache(),
 		vmICache:     scaled.VirtFactory.Kubevirt().V1().VirtualMachineInstance().Cache(),
@@ -42,7 +42,7 @@ func NewVMDetailAggregationHandler(scaled *config.Scaled, option config.Options)
 	}
 }
 
-func (h *VMDetailAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.Request) {
+func (h *VMListAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.Request) {
 	namespace := util.EncodeVars(mux.Vars(r))["namespace"]
 
 	vms, err := h.vmCache.List(namespace, labels.Everything())
@@ -77,7 +77,7 @@ func (h *VMDetailAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.R
 	})
 }
 
-func (h *VMDetailAggregationHandler) ParseImageID(imageID string) (namespace, name string) {
+func (h *VMListAggregationHandler) ParseImageID(imageID string) (namespace, name string) {
 	imageIDSplie := strings.Split(imageID, "/")
 	return imageIDSplie[0], imageIDSplie[1]
 }
