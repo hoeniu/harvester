@@ -17,8 +17,8 @@ import (
 )
 
 const (
-	SYSTEM = "harvesterhci.io/system"
-	VOLUME = "harvesterhci.io/volumeClaimTemplates"
+	SYSTEM  = "harvesterhci.io/system"
+	VOLUME  = "harvesterhci.io/volumeClaimTemplates"
 	ADDRESS = "harvesterhci.io/ipAddress"
 	STORAGE = "harvesterhci.io/storage"
 )
@@ -71,9 +71,9 @@ func (h *VMListAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.Req
 		vm.ObjectMeta.Annotations[STORAGE] = pvc.Spec.Resources.Requests.Storage().String()
 
 		// 获取ip信息
-		vmi, err := h.vmICache.Get(vm.Name, namespace)
+		vmi, err := h.vmICache.Get(namespace, vm.Name)
 		if err != nil {
-			logrus.Error(err)			
+			logrus.Error(err)
 			continue
 		}
 		if vmi.Status.Interfaces != nil && len(vmi.Status.Interfaces) > 0 {
