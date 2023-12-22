@@ -3,18 +3,15 @@ package aggregation
 import (
 	"context"
 	"encoding/json"
-	"github.com/gorilla/mux"
 	"github.com/harvester/harvester/pkg/config"
 	ctlkubevirtv1 "github.com/harvester/harvester/pkg/generated/controllers/kubevirt.io/v1"
 	"github.com/harvester/harvester/pkg/util"
 	ctlcorev1 "github.com/rancher/wrangler/pkg/generated/controllers/core/v1"
 	"github.com/sirupsen/logrus"
 	corev1 "k8s.io/api/core/v1"
-	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/labels"
 	"net/http"
-	"strconv"
 	"strings"
 )
 
@@ -47,39 +44,15 @@ func NewVolumeAggregationHandler(scaled *config.Scaled, option config.Options) *
 }
 
 func (v *VolumeAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.Request) {
-	vars := util.EncodeVars(mux.Vars(r))
-	namespace := vars["namespace"]
-	name := vars["name"]
-	labelSelector := r.URL.Query().Get("labelSelector")
-	var limit int
-	limit, _ = strconv.Atoi(vars["limit"])
-	var data interface{}
-	var err error
-	if name == "" {
-		data, err = v.list(namespace, labelSelector, limit)
-	} else {
-		data, err = v.get(namespace, name)
-	}
+	retrieveServeHttp(rw, r, v)
+}
 
-	if err != nil {
-		var status int
-		logrus.Errorf("server http error:%v", err)
-		status = http.StatusInternalServerError
-		if apierrors.IsNotFound(err) {
-			status = http.StatusNotFound
-		}
+func (v *VolumeAggregationHandler) List(namespace, labelSelectorStr string, limit int) (interface{}, error) {
+	return v.list(namespace, labelSelectorStr, limit)
+}
 
-		errResp := NewErrorResponse(err.Error(), status)
-		util.ResponseErrorWithBody(rw, errResp, status)
-		return
-	}
-
-	if data != nil {
-		util.ResponseOKWithBody(rw, data)
-		return
-	}
-
-	rw.WriteHeader(http.StatusOK)
+func (v *VolumeAggregationHandler) Get(namespace, name string) (interface{}, error) {
+	return v.get(namespace, name)
 }
 
 func (v *VolumeAggregationHandler) get(namespace, name string) (*Pvc, error) {

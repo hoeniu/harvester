@@ -1,7 +1,14 @@
 package aggregation
 
 import (
+	"github.com/gorilla/mux"
+	"github.com/harvester/harvester/pkg/apis/harvesterhci.io/v1beta1"
+	"github.com/harvester/harvester/pkg/util"
+	"github.com/sirupsen/logrus"
 	corev1 "k8s.io/api/core/v1"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	"net/http"
+	"strconv"
 )
 
 type ErrorResponse struct {
@@ -36,4 +43,54 @@ type Pvc struct {
 type PvcList struct {
 	MetaApiKind
 	Items []*Pvc `json:"items"`
+}
+
+type VmImage struct {
+	v1beta1.VirtualMachineImage
+}
+
+type VmImageList struct {
+	MetaApiKind
+	Items []*VmImage `json:"items"`
+}
+
+type retrieveHandler interface {
+	List(namespace, labelSelector string, limit int) (interface{}, error)
+	Get(namespace, name string) (interface{}, error)
+}
+
+func retrieveServeHttp(rw http.ResponseWriter, r *http.Request, h retrieveHandler) {
+	vars := util.EncodeVars(mux.Vars(r))
+	namespace := vars["namespace"]
+	name := vars["name"]
+	labelSelector := r.URL.Query().Get("labelSelector")
+	var limit int
+	limit, _ = strconv.Atoi(vars["limit"])
+	var data interface{}
+	var err error
+
+	if name == "" {
+		data, err = h.List(namespace, labelSelector, limit)
+	} else {
+		data, err = h.Get(namespace, name)
+	}
+
+	if err != nil {
+		var status int
+		logrus.Errorf("server http error:%v", err)
+		status = http.StatusInternalServerError
+		if apierrors.IsNotFound(err) {
+			status = http.StatusNotFound
+		}
+
+		errResp := NewErrorResponse(err.Error(), status)
+		util.ResponseErrorWithBody(rw, errResp, status)
+		return
+	}
+	if data != nil {
+		util.ResponseOKWithBody(rw, data)
+		return
+	}
+
+	rw.WriteHeader(http.StatusOK)
 }
