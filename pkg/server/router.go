@@ -74,7 +74,7 @@ func (r *Router) Routes(h router.Handlers) http.Handler {
 		return false
 	}
 	// 自定义虚拟机列表页和详情页接口
-	vmAggregation := aggregation.NewVMDetailAggregationHandler(r.scaled, r.options)
+	vmAggregation := aggregation.NewVMListAggregationHandler(r.scaled, r.options)
 	m.Path("/v1/harvester/virtualmachines/{namespace}/{name}").Methods("GET").Handler(vmAggregation)
 	m.Path("/v1/harvester/virtualmachines/{namespace}").Methods("GET").Handler(vmAggregation)
 
