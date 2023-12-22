@@ -50,11 +50,7 @@ func (v *VolumeAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.Req
 	vars := util.EncodeVars(mux.Vars(r))
 	namespace := vars["namespace"]
 	name := vars["name"]
-	// labelSelector := vars["labelSelector"]
-
 	labelSelector := r.URL.Query().Get("labelSelector")
-
-	logrus.Infof("labelSelector:%s", labelSelector)
 	var limit int
 	limit, _ = strconv.Atoi(vars["limit"])
 	var data interface{}
@@ -83,12 +79,15 @@ func (v *VolumeAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.Req
 		return
 	}
 
+	rw.WriteHeader(http.StatusOK)
 }
 
 func (v *VolumeAggregationHandler) get(namespace, name string) (*Pvc, error) {
 	p := &Pvc{
-		Kind:       "PersistentVolumeClaim",
-		ApiVersion: "v1",
+		MetaApiKind: MetaApiKind{
+			Kind:       "PersistentVolumeClaim",
+			ApiVersion: "v1",
+		},
 	}
 	pvc, err := v.pvcCache.Get(namespace, name)
 	if err != nil {
@@ -134,8 +133,10 @@ func (v *VolumeAggregationHandler) list(namespace, labelSelectorStr string, limi
 		}
 		pvc = v.addVmStatusLabel(pvc)
 		data = append(data, &Pvc{
-			Kind:                  "PersistentVolumeClaim",
-			ApiVersion:            "v1",
+			MetaApiKind: MetaApiKind{
+				Kind:       "PersistentVolumeClaim",
+				ApiVersion: "v1",
+			},
 			PersistentVolumeClaim: *pvc,
 		})
 	}
@@ -147,9 +148,11 @@ func (v *VolumeAggregationHandler) list(namespace, labelSelectorStr string, limi
 	}
 
 	return &PvcList{
-		Kind:       "PersistentVolumeClaimList",
-		ApiVersion: "v1",
-		Items:      data,
+		MetaApiKind: MetaApiKind{
+			Kind:       "PersistentVolumeClaimList",
+			ApiVersion: "v1",
+		},
+		Items: data,
 	}, nil
 }
 

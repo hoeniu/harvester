@@ -23,14 +23,17 @@ func NewErrorResponse(msg string, status int) *ErrorResponse {
 	}
 }
 
-type Pvc struct {
+type MetaApiKind struct {
 	Kind       string `json:"kind"`
 	ApiVersion string `json:"apiVersion"`
+}
+
+type Pvc struct {
+	MetaApiKind
 	corev1.PersistentVolumeClaim
 }
 
 type PvcList struct {
-	Kind       string `json:"kind"`
-	ApiVersion string `json:"apiVersion"`
-	Items      []*Pvc `json:"items"`
+	MetaApiKind
+	Items []*Pvc `json:"items"`
 }
