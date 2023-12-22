@@ -12,12 +12,15 @@ import (
 	ctlkubevirtv1 "github.com/harvester/harvester/pkg/generated/controllers/kubevirt.io/v1"
 	"github.com/harvester/harvester/pkg/util"
 	ctlcorev1 "github.com/rancher/wrangler/pkg/generated/controllers/core/v1"
+	"github.com/sirupsen/logrus"
 	"k8s.io/apimachinery/pkg/labels"
 )
 
 const (
 	SYSTEM = "harvesterhci.io/system"
 	VOLUME = "harvesterhci.io/volumeClaimTemplates"
+	ADDRESS = "harvesterhci.io/ipAddress"
+	STORAGE = "harvesterhci.io/storage"
 )
 
 type VMListAggregationHandler struct {
@@ -54,20 +57,28 @@ func (h *VMListAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.Req
 		pvcID := vm.Spec.Template.Spec.Volumes[0].PersistentVolumeClaim.ClaimName
 		pvc, err := h.pvcCache.Get(namespace, pvcID)
 		if err != nil {
-			util.ResponseError(rw, 400, err)
+			logrus.Error(err)
 			continue
 		}
 		imageIDStr := pvc.ObjectMeta.Annotations["harvesterhci.io/imageId"]
 		imageNamespace, imageID := h.ParseImageID(imageIDStr)
 		vmImage, err := h.vmImageCache.Get(imageNamespace, imageID)
 		if err != nil {
-			util.ResponseError(rw, 400, err)
+			logrus.Error(err)
 			continue
 		}
 		vm.ObjectMeta.Annotations[SYSTEM] = vmImage.ObjectMeta.Labels["harvesterhci.io/os-type"]
+		vm.ObjectMeta.Annotations[STORAGE] = pvc.Spec.Resources.Requests.Storage().String()
 
 		// 获取ip信息
-		// vmi, err := h.vmICache.Get(vm.Name, namespace)
+		vmi, err := h.vmICache.Get(vm.Name, namespace)
+		if err != nil {
+			logrus.Error(err)			
+			continue
+		}
+		if vmi.Status.Interfaces != nil && len(vmi.Status.Interfaces) > 0 {
+			vm.ObjectMeta.Annotations[ADDRESS] = vmi.Status.Interfaces[0].IP
+		}
 	}
 
 	util.ResponseOKWithBody(rw, map[string]interface{}{
