@@ -83,6 +83,11 @@ func (r *Router) Routes(h router.Handlers) http.Handler {
 	m.Path("/v1/harvester/volume/{namespace}/{name}").Methods("GET").Handler(volumeAggregation)
 	m.Path("/v1/harvester/volume/{namespace}").Methods("GET").Handler(volumeAggregation)
 
+	// 镜像列表、详情
+	imageAggregation := aggregation.NewImageAggregationHandler(r.scaled, r.options)
+	m.Path("/v1/harvester/image/{namespace}/{name}").Methods("GET").Handler(imageAggregation)
+	m.Path("/v1/harvester/image/{namespace}").Methods("GET").Handler(imageAggregation)
+
 	m.Path("/v1/harvester").MatcherFunc(matchV1Harvester).Handler(h.APIRoot)
 	m.Path("/v1/harvester/{type}").Handler(h.K8sResource)
 	m.Path("/v1/harvester/{type}").Queries("action", "{action}").Handler(h.K8sResource)

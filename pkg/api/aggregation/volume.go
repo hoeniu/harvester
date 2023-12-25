@@ -9,8 +9,6 @@ import (
 	ctlcorev1 "github.com/rancher/wrangler/pkg/generated/controllers/core/v1"
 	"github.com/sirupsen/logrus"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/apimachinery/pkg/labels"
 	"net/http"
 	"strings"
 )
@@ -77,26 +75,21 @@ func (v *VolumeAggregationHandler) get(namespace, name string) (*Pvc, error) {
 }
 
 func (v *VolumeAggregationHandler) list(namespace, labelSelectorStr string, limit int) (*PvcList, error) {
-	var selector labels.Selector
-	if labelSelectorStr != "" {
-		labelSelector, err := metav1.ParseToLabelSelector(labelSelectorStr)
-		if err != nil {
-			logrus.Errorf("error parsing label selector: %v", err)
-			return nil, err
-		}
-		selector, err = metav1.LabelSelectorAsSelector(labelSelector)
-		if err != nil {
-			logrus.Errorf("error converting label selector to selector: %v", err)
-			return nil, err
-		}
-	} else {
-		selector = labels.Everything()
-	}
 
+	selector, err := labelSelectorStringToSelector(labelSelectorStr)
+	if err != nil {
+		return nil, err
+	}
 	pvcs, err := v.pvcCache.List(namespace, selector)
 	if err != nil {
 		logrus.Errorf("error list pvc: %v", err)
 		return nil, err
+	}
+
+	if limit != 0 {
+		if limit <= len(pvcs) {
+			pvcs = pvcs[:limit]
+		}
 	}
 
 	var data []*Pvc
@@ -112,12 +105,6 @@ func (v *VolumeAggregationHandler) list(namespace, labelSelectorStr string, limi
 			},
 			PersistentVolumeClaim: *pvc,
 		})
-	}
-
-	if limit != 0 {
-		if limit <= len(data) {
-			data = data[:limit]
-		}
 	}
 
 	return &PvcList{

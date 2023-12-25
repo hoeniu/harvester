@@ -7,6 +7,8 @@ import (
 	"github.com/sirupsen/logrus"
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/labels"
 	"net/http"
 	"strconv"
 )
@@ -46,6 +48,7 @@ type PvcList struct {
 }
 
 type VmImage struct {
+	MetaApiKind
 	v1beta1.VirtualMachineImage
 }
 
@@ -93,4 +96,23 @@ func retrieveServeHttp(rw http.ResponseWriter, r *http.Request, h retrieveHandle
 	}
 
 	rw.WriteHeader(http.StatusOK)
+}
+
+func labelSelectorStringToSelector(labelSelectorStr string) (labels.Selector, error) {
+	var selector labels.Selector
+	selector = labels.Everything()
+	if labelSelectorStr != "" {
+		labelSelector, err := metav1.ParseToLabelSelector(labelSelectorStr)
+		if err != nil {
+			logrus.Errorf("error parsing label selector: %v", err)
+			return selector, err
+		}
+		selector, err = metav1.LabelSelectorAsSelector(labelSelector)
+		if err != nil {
+			logrus.Errorf("error converting label selector to selector: %v", err)
+			return selector, err
+		}
+	}
+
+	return selector, nil
 }
