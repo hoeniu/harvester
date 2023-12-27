@@ -74,9 +74,21 @@ type retrieveHandler interface {
 }
 
 func retrieveServeHttp(rw http.ResponseWriter, r *http.Request, h retrieveHandler) {
+
+	if !(r.Method == "GET" || r.Method == "") {
+		rw.WriteHeader(http.StatusMethodNotAllowed)
+		return
+	}
+
 	vars := util.EncodeVars(mux.Vars(r))
 	namespace := vars["namespace"]
 	name := vars["name"]
+
+	if namespace == "" && name == "" {
+		rw.WriteHeader(http.StatusBadRequest)
+		return
+	}
+
 	labelSelector := r.URL.Query().Get("labelSelector")
 	var limit int
 	limit, _ = strconv.Atoi(vars["limit"])
