@@ -20,4 +20,8 @@ func RegisterAggregationRouter(r *Router, m *mux.Router) {
 	imageAggregation := aggregation.NewImageAggregationHandler(r.scaled, r.options)
 	m.Path("/v1/harvester/image/{namespace}/{name}").Handler(imageAggregation)
 	m.Path("/v1/harvester/image/{namespace}").Handler(imageAggregation)
+
+	// vm secret
+	vmSecretAggregation := aggregation.NewVmSecretAggregationHandler(r.scaled, r.options)
+	m.Path("/v1/harvester/vmsecret/{namespace}").Handler(vmSecretAggregation)
 }

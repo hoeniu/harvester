@@ -72,8 +72,8 @@ type VmList struct {
 type VmInfo struct {
 	MetaApiKind
 	kubevirtv1.VirtualMachine
-	Interface []kubevirtv1.VirtualMachineInstanceNetworkInterface `json:"interface"`
-	VolumeStatus []kubevirtv1.VolumeStatus `json:"volumeStatus"`
+	Interface    []kubevirtv1.VirtualMachineInstanceNetworkInterface `json:"interface"`
+	VolumeStatus []kubevirtv1.VolumeStatus                           `json:"volumeStatus"`
 }
 
 type retrieveHandler interface {
@@ -83,7 +83,7 @@ type retrieveHandler interface {
 
 func retrieveServeHttp(rw http.ResponseWriter, r *http.Request, h retrieveHandler) {
 
-	if !(r.Method == "GET" || r.Method == "") {
+	if !(r.Method == http.MethodGet || r.Method == "") {
 		rw.WriteHeader(http.StatusMethodNotAllowed)
 		return
 	}
@@ -92,10 +92,6 @@ func retrieveServeHttp(rw http.ResponseWriter, r *http.Request, h retrieveHandle
 	namespace := vars["namespace"]
 	name := vars["name"]
 
-	// if namespace == "" && name == "" {
-	// 	rw.WriteHeader(http.StatusBadRequest)
-	// 	return
-	// }
 	if namespace == "" {
 		namespace = "default"
 	}
@@ -149,4 +145,10 @@ func labelSelectorStringToSelector(labelSelectorStr string) (labels.Selector, er
 	}
 
 	return selector, nil
+}
+
+type VmSecret struct {
+	Metadata metav1.ObjectMeta `json:"metadata"`
+	Password string            `json:"password"`
+	Ssh      string            `json:"ssh"`
 }
