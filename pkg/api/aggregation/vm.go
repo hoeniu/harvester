@@ -84,6 +84,7 @@ func (h *VMAggregationHandler) list(namespace, labelSelectorStr string, limit in
 
 	data := make([]*Vm, 0)
 	for _, vm := range vms {
+		logrus.Info(vm)
 		v, _ := h.Assemble(vm)
 		data = append(data, &Vm{
 			MetaApiKind: MetaApiKind{
@@ -122,9 +123,11 @@ func (h *VMAggregationHandler) Assemble(vm *kubevirtv1.VirtualMachine) (*kubevir
 		logrus.Error(err)
 		return vm, err
 	}
+	if vm.ObjectMeta.Labels == nil {
+		vm.ObjectMeta.Labels = make(map[string]string)
+	}
 	vm.ObjectMeta.Labels[SYSTEM] = vmImage.ObjectMeta.Labels["harvesterhci.io/os-type"]
 	vm.ObjectMeta.Labels[STORAGE] = pvc.Spec.Resources.Requests.Storage().String()
-
 	// 获取ip信息
 	vmi, err := h.vmICache.Get(vm.Namespace, vm.Name)
 	vm.ObjectMeta.Labels["cpu"] = vm.Spec.Template.Spec.Domain.Resources.Limits.Cpu().String()
