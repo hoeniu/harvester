@@ -357,7 +357,7 @@ func (h *RestoreHandler) reconcileResources(
 		return nil, false, err
 	}
 
-	//restore referenced secrets
+	// restore referenced secrets
 	if err := h.reconcileSecretBackups(vmRestore, backup, vm); err != nil {
 		return nil, false, err
 	}
@@ -545,16 +545,23 @@ func (h *RestoreHandler) createNewVM(restore *harvesterv1.VirtualMachineRestore,
 			Name:        vmName,
 			Namespace:   restore.Namespace,
 			Annotations: newVMAnnotations,
+			Labels:      restore.Labels,
 		},
 		Spec: kubevirtv1.VirtualMachineSpec{
 			RunStrategy: &defaultRunStrategy,
 			Template: &kubevirtv1.VirtualMachineInstanceTemplateSpec{
 				ObjectMeta: metav1.ObjectMeta{
 					Annotations: newVMSpecAnnotations,
-					Labels: map[string]string{
-						vmCreatorLabel: "harvester",
-						vmNameLabel:    vmName,
-					},
+					Labels: func() map[string]string {
+						labels := map[string]string{
+							vmCreatorLabel: "harvester",
+							vmNameLabel:    vmName,
+						}
+						for k, v := range restore.Labels {
+							labels[k] = v
+						}
+						return labels
+					}(),
 				},
 				Spec: sanitizeVirtualMachineForRestore(restore, vmCpy.Spec.Template.Spec),
 			},
