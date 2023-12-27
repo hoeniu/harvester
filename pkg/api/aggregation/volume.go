@@ -121,13 +121,6 @@ func (v *VolumeAggregationHandler) addVmStatusLabel(pvc *corev1.PersistentVolume
 		pvc.Labels = map[string]string{}
 	}
 	vmNamespace, vmName := ownerVm(pvc)
-	if vmNamespace == "" || vmName == "" {
-		// 未绑定vm,则一定是数据盘
-		if _, ok := pvc.Labels[util.LabelDiskDataVolume]; !ok {
-			pvc.Labels[util.LabelDiskDataVolume] = "true"
-		}
-		return pvc
-	}
 
 	vm, err := v.vmCache.Get(vmNamespace, vmName)
 	if err != nil {
