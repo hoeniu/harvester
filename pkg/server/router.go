@@ -75,18 +75,18 @@ func (r *Router) Routes(h router.Handlers) http.Handler {
 	}
 	// 自定义虚拟机列表页和详情页接口
 	vmAggregation := aggregation.NewVMListAggregationHandler(r.scaled, r.options)
-	m.Path("/v1/harvester/virtualmachines/{namespace}/{name}").Methods("GET").Handler(vmAggregation)
-	m.Path("/v1/harvester/virtualmachines/{namespace}").Methods("GET").Handler(vmAggregation)
+	m.Path("/v1/harvester/virtualmachines/{namespace}/{name}").Handler(vmAggregation)
+	m.Path("/v1/harvester/virtualmachines/{namespace}").Handler(vmAggregation)
 
 	// 磁盘列表、详情
 	volumeAggregation := aggregation.NewVolumeAggregationHandler(r.scaled, r.options)
-	m.Path("/v1/harvester/volume/{namespace}/{name}").Methods("GET").Handler(volumeAggregation)
-	m.Path("/v1/harvester/volume/{namespace}").Methods("GET").Handler(volumeAggregation)
+	m.Path("/v1/harvester/volume/{namespace}/{name}").Handler(volumeAggregation)
+	m.Path("/v1/harvester/volume/{namespace}").Handler(volumeAggregation)
 
 	// 镜像列表、详情
 	imageAggregation := aggregation.NewImageAggregationHandler(r.scaled, r.options)
-	m.Path("/v1/harvester/image/{namespace}/{name}").Methods("GET").Handler(imageAggregation)
-	m.Path("/v1/harvester/image/{namespace}").Methods("GET").Handler(imageAggregation)
+	m.Path("/v1/harvester/image/{namespace}/{name}").Handler(imageAggregation)
+	m.Path("/v1/harvester/image/{namespace}").Handler(imageAggregation)
 
 	m.Path("/v1/harvester").MatcherFunc(matchV1Harvester).Handler(h.APIRoot)
 	m.Path("/v1/harvester/{type}").Handler(h.K8sResource)

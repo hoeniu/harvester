@@ -84,9 +84,12 @@ func retrieveServeHttp(rw http.ResponseWriter, r *http.Request, h retrieveHandle
 	namespace := vars["namespace"]
 	name := vars["name"]
 
-	if namespace == "" && name == "" {
-		rw.WriteHeader(http.StatusBadRequest)
-		return
+	// if namespace == "" && name == "" {
+	// 	rw.WriteHeader(http.StatusBadRequest)
+	// 	return
+	// }
+	if namespace == "" {
+		namespace = "default"
 	}
 
 	labelSelector := r.URL.Query().Get("labelSelector")
