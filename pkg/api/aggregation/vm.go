@@ -6,14 +6,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gorilla/mux"
 	"github.com/harvester/harvester/pkg/config"
 	ctlharvesterv1 "github.com/harvester/harvester/pkg/generated/controllers/harvesterhci.io/v1beta1"
 	ctlkubevirtv1 "github.com/harvester/harvester/pkg/generated/controllers/kubevirt.io/v1"
-	"github.com/harvester/harvester/pkg/util"
 	ctlcorev1 "github.com/rancher/wrangler/pkg/generated/controllers/core/v1"
 	"github.com/sirupsen/logrus"
-	"k8s.io/apimachinery/pkg/labels"
+	kubevirtv1 "kubevirt.io/api/core/v1"
 )
 
 const (
@@ -23,7 +21,7 @@ const (
 	STORAGE = "harvesterhci.io/storage"
 )
 
-type VMListAggregationHandler struct {
+type VMAggregationHandler struct {
 	context      context.Context
 	vmCache      ctlkubevirtv1.VirtualMachineCache
 	vmICache     ctlkubevirtv1.VirtualMachineInstanceCache
@@ -32,8 +30,8 @@ type VMListAggregationHandler struct {
 	httpClient   *http.Client
 }
 
-func NewVMListAggregationHandler(scaled *config.Scaled, option config.Options) *VMListAggregationHandler {
-	return &VMListAggregationHandler{
+func NewVMListAggregationHandler(scaled *config.Scaled, option config.Options) *VMAggregationHandler {
+	return &VMAggregationHandler{
 		context:      scaled.Ctx,
 		vmCache:      scaled.VirtFactory.Kubevirt().V1().VirtualMachine().Cache(),
 		vmICache:     scaled.VirtFactory.Kubevirt().V1().VirtualMachineInstance().Cache(),
@@ -45,50 +43,99 @@ func NewVMListAggregationHandler(scaled *config.Scaled, option config.Options) *
 	}
 }
 
-func (h *VMListAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.Request) {
-	namespace := util.EncodeVars(mux.Vars(r))["namespace"]
-
-	vms, err := h.vmCache.List(namespace, labels.Everything())
-	if err != nil {
-		util.ResponseError(rw, 400, err)
-	}
-	for _, vm := range vms {
-		// 获取镜像信息
-		pvcID := vm.Spec.Template.Spec.Volumes[0].PersistentVolumeClaim.ClaimName
-		pvc, err := h.pvcCache.Get(namespace, pvcID)
-		if err != nil {
-			logrus.Error(err)
-			continue
-		}
-		imageIDStr := pvc.ObjectMeta.Annotations["harvesterhci.io/imageId"]
-		imageNamespace, imageID := h.ParseImageID(imageIDStr)
-		vmImage, err := h.vmImageCache.Get(imageNamespace, imageID)
-		if err != nil {
-			logrus.Error(err)
-			continue
-		}
-		vm.ObjectMeta.Annotations[SYSTEM] = vmImage.ObjectMeta.Labels["harvesterhci.io/os-type"]
-		vm.ObjectMeta.Annotations[STORAGE] = pvc.Spec.Resources.Requests.Storage().String()
-
-		// 获取ip信息
-		vmi, err := h.vmICache.Get(namespace, vm.Name)
-		if err != nil {
-			logrus.Error(err)
-			continue
-		}
-		if vmi.Status.Interfaces != nil && len(vmi.Status.Interfaces) > 0 {
-			vm.ObjectMeta.Annotations[ADDRESS] = vmi.Status.Interfaces[0].IP
-		}
-	}
-
-	util.ResponseOKWithBody(rw, map[string]interface{}{
-		"apiVersion": "kubevirt.io/v1",
-		"items":      vms,
-		"kind":       "VirtualMachineInstanceList",
-	})
+func (h *VMAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.Request) {
+	retrieveServeHttp(rw, r, h)
 }
 
-func (h *VMListAggregationHandler) ParseImageID(imageID string) (namespace, name string) {
+func (h *VMAggregationHandler) Get(namespace, name string) (interface{}, error) {
+	return h.get(namespace, name)
+}
+
+func (h *VMAggregationHandler) List(namespace, labelSelector string, limit int) (interface{}, error) {
+	return h.list(namespace, labelSelector, limit)
+}
+
+func (h *VMAggregationHandler) get(namespace string, name string) (*Vm, error) {
+	vm, err := h.vmCache.Get(namespace, name)
+	if err != nil {
+		return nil, err
+	}
+	v, err := h.Assemble(vm)
+
+	return &Vm{
+		MetaApiKind: MetaApiKind{
+			Kind:       "VirtualMachine",
+			ApiVersion: "kubevirt.io/v1",
+		},
+		VirtualMachine: *v,
+	}, err
+}
+
+func (h *VMAggregationHandler) list(namespace, labelSelectorStr string, limit int) (*VmList, error) {
+	selector, err := labelSelectorStringToSelector(labelSelectorStr)
+	if err != nil {
+		return nil, err
+	}
+	vms, err := h.vmCache.List(namespace, selector)
+	if err != nil {
+		logrus.Errorf("error list pvc: %v", err)
+		return nil, err
+	}
+
+	data := make([]*Vm, 0)
+	for _, vm := range vms {
+		v, _ := h.Assemble(vm)
+		data = append(data, &Vm{
+			MetaApiKind: MetaApiKind{
+				Kind:       "VirtualMachineList",
+				ApiVersion: "kubevirt.io/v1",
+			},
+			VirtualMachine: *v,
+		})
+	}
+	return &VmList{
+		MetaApiKind: MetaApiKind{
+			Kind:       "VirtualMachineList",
+			ApiVersion: "kubevirt.io/v1",
+		},
+		Items: data,
+	}, nil
+}
+
+func (h *VMAggregationHandler) ParseImageID(imageID string) (namespace, name string) {
 	imageIDSplie := strings.Split(imageID, "/")
 	return imageIDSplie[0], imageIDSplie[1]
+}
+
+func (h *VMAggregationHandler) Assemble(vm *kubevirtv1.VirtualMachine) (*kubevirtv1.VirtualMachine, error) {
+	// 获取镜像信息
+	pvcID := vm.Spec.Template.Spec.Volumes[0].PersistentVolumeClaim.ClaimName
+	pvc, err := h.pvcCache.Get(vm.Namespace, pvcID)
+	if err != nil {
+		logrus.Error(err)
+		return vm, err
+	}
+	imageIDStr := pvc.ObjectMeta.Annotations["harvesterhci.io/imageId"]
+	imageNamespace, imageID := h.ParseImageID(imageIDStr)
+	vmImage, err := h.vmImageCache.Get(imageNamespace, imageID)
+	if err != nil {
+		logrus.Error(err)
+		return vm, err
+	}
+	vm.ObjectMeta.Labels[SYSTEM] = vmImage.ObjectMeta.Labels["harvesterhci.io/os-type"]
+	vm.ObjectMeta.Labels[STORAGE] = pvc.Spec.Resources.Requests.Storage().String()
+
+	// 获取ip信息
+	vmi, err := h.vmICache.Get(vm.Namespace, vm.Name)
+	vm.ObjectMeta.Labels["cpu"] = vm.Spec.Template.Spec.Domain.Resources.Limits.Cpu().String()
+	vm.ObjectMeta.Labels["mem"] = vm.Spec.Template.Spec.Domain.Resources.Limits.Memory().String()
+
+	if err != nil {
+		logrus.Error(err)
+		return vm, err
+	}
+	if vmi.Status.Interfaces != nil && len(vmi.Status.Interfaces) > 0 {
+		vm.ObjectMeta.Labels[ADDRESS] = vmi.Status.Interfaces[0].IP
+	}
+	return vm, nil
 }

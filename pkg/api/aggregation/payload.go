@@ -8,6 +8,8 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	kubevirtv1 "kubevirt.io/api/core/v1"
+
 	"k8s.io/apimachinery/pkg/labels"
 	"net/http"
 	"strconv"
@@ -57,6 +59,15 @@ type VmImageList struct {
 	Items []*VmImage `json:"items"`
 }
 
+type Vm struct {
+	MetaApiKind
+	kubevirtv1.VirtualMachine
+}
+
+type VmList struct {
+	MetaApiKind
+	Items []*Vm `json:"items"`
+}
 type retrieveHandler interface {
 	List(namespace, labelSelector string, limit int) (interface{}, error)
 	Get(namespace, name string) (interface{}, error)
