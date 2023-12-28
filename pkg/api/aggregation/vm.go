@@ -60,12 +60,10 @@ func (h *VMAggregationHandler) get(namespace string, name string) (*VmInfo, erro
 	if err != nil {
 		return nil, err
 	}
-	v, err := h.Assemble(vm)
-	if err != nil {
-		return nil, err
-	}
+	v, _ := h.Assemble(vm)
+
 	vmi, err := h.vmICache.Get(namespace, name)
-	if vmi != nil {
+	if err == nil {
 		return &VmInfo{
 			MetaApiKind: MetaApiKind{
 				Kind:       "VirtualMachine",
@@ -148,9 +146,7 @@ func (h *VMAggregationHandler) Assemble(vm *kubevirtv1.VirtualMachine) (*kubevir
 	vmi, err := h.vmICache.Get(vm.Namespace, vm.Name)
 	vm.ObjectMeta.Labels["cpu"] = vm.Spec.Template.Spec.Domain.Resources.Limits.Cpu().String()
 	vm.ObjectMeta.Labels["mem"] = vm.Spec.Template.Spec.Domain.Resources.Limits.Memory().String()
-
 	if err != nil {
-		logrus.Error(err)
 		return vm, err
 	}
 	if vmi.Status.Interfaces != nil && len(vmi.Status.Interfaces) > 0 {
@@ -179,7 +175,6 @@ func (h *VMAggregationHandler) getVolume(namespace string, volumes []kubevirtv1.
 				AccessModes: pvc.Spec.AccessModes,
 				Capacity: pvc.Status.Capacity,
 				Requests: pvc.Spec.Resources.Requests,
-
 			},
 		})
 	}
