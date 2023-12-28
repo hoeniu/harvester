@@ -20,7 +20,7 @@ CNI_CONFIG_PRIORITY=${CNI_CONFIG_PRIORITY:-01}
 # exchange link names of OVS bridge and the provider nic
 # in the default provider-network
 # EXCHANGE_LINK_NAME=${EXCHANGE_LINK_NAME:-false}
-ENABLE_KEEP_VM_IP=${ENABLE_KEEP_VM_IP:-true}
+ENABLE_KEEP_VM_IP=${ENABLE_KEEP_VM_IP:-false}
 # exchange link names of OVS bridge and the provider nic
 # in the default provider-network
 EXCHANGE_LINK_NAME=${EXCHANGE_LINK_NAME:-false}
