@@ -82,7 +82,7 @@ func (h *VMAggregationHandler) get(namespace string, name string) (*VmInfo, erro
 		VirtualMachine: *v,
 		Interface:      nil,
 		VolumeStatus:   h.getVolume(namespace, v.Spec.Template.Spec.Volumes),
-	}, err
+	}, nil
 }
 
 func (h *VMAggregationHandler) list(namespace, labelSelectorStr string, limit int) (*VmList, error) {
