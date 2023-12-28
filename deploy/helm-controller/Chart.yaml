@@ -1,0 +1,17 @@
+apiVersion: v2
+appVersion: v0.11.9
+description: A simple way to manage helm charts with Custom Resource Definitions in
+  k8s.
+keywords:
+- helm
+- helm-controller
+kubeVersion: ^1.22.0
+maintainers:
+- name: philippwaller
+  url: https://git.philippwaller.com
+name: helm-controller
+sources:
+- https://github.com/philippwaller/helm-charts/tree/main/charts/helm-controller
+- https://github.com/k3s-io/helm-controller
+type: application
+version: 1.0.5
