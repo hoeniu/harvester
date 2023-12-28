@@ -55,19 +55,35 @@ func (h *VMAggregationHandler) List(namespace, labelSelector string, limit int) 
 	return h.list(namespace, labelSelector, limit)
 }
 
-func (h *VMAggregationHandler) get(namespace string, name string) (*Vm, error) {
+func (h *VMAggregationHandler) get(namespace string, name string) (*VmInfo, error) {
 	vm, err := h.vmCache.Get(namespace, name)
 	if err != nil {
 		return nil, err
 	}
 	v, err := h.Assemble(vm)
-
-	return &Vm{
+	if err != nil {
+		return nil, err
+	}
+	vmi, err := h.vmICache.Get(namespace, name)
+	if vmi != nil {
+		return &VmInfo{
+			MetaApiKind: MetaApiKind{
+				Kind:       "VirtualMachine",
+				ApiVersion: "kubevirt.io/v1",
+			},
+			VirtualMachine: *v,
+			Interface:      vmi.Status.Interfaces,
+			VolumeStatus:   vmi.Status.VolumeStatus,
+		}, err
+	}
+	return &VmInfo{
 		MetaApiKind: MetaApiKind{
 			Kind:       "VirtualMachine",
 			ApiVersion: "kubevirt.io/v1",
 		},
 		VirtualMachine: *v,
+		Interface:      nil,
+		VolumeStatus:   h.getVolume(namespace, v.Spec.Template.Spec.Volumes),
 	}, err
 }
 
@@ -141,4 +157,31 @@ func (h *VMAggregationHandler) Assemble(vm *kubevirtv1.VirtualMachine) (*kubevir
 		vm.ObjectMeta.Labels[ADDRESS] = vmi.Status.Interfaces[0].IP
 	}
 	return vm, nil
+}
+
+func (h *VMAggregationHandler) getVolume(namespace string, volumes []kubevirtv1.Volume) []kubevirtv1.VolumeStatus {
+	VolumeStatus := []kubevirtv1.VolumeStatus{}
+	for _, volume := range volumes {
+
+		// 过滤掉cloudinitdisk
+		if volume.PersistentVolumeClaim == nil {
+			continue
+		}
+
+		pvc, err := h.pvcCache.Get(namespace, volume.PersistentVolumeClaim.ClaimName)
+		if err != nil {
+			logrus.Error(err)
+			return VolumeStatus
+		}
+		VolumeStatus = append(VolumeStatus, kubevirtv1.VolumeStatus{
+			Name: volume.Name,
+			PersistentVolumeClaimInfo: &kubevirtv1.PersistentVolumeClaimInfo{
+				AccessModes: pvc.Spec.AccessModes,
+				Capacity: pvc.Status.Capacity,
+				Requests: pvc.Spec.Resources.Requests,
+
+			},
+		})
+	}
+	return VolumeStatus
 }

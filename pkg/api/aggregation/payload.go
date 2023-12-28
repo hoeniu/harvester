@@ -68,6 +68,14 @@ type VmList struct {
 	MetaApiKind
 	Items []*Vm `json:"items"`
 }
+
+type VmInfo struct {
+	MetaApiKind
+	kubevirtv1.VirtualMachine
+	Interface []kubevirtv1.VirtualMachineInstanceNetworkInterface `json:"interface"`
+	VolumeStatus []kubevirtv1.VolumeStatus `json:"volumeStatus"`
+}
+
 type retrieveHandler interface {
 	List(namespace, labelSelector string, limit int) (interface{}, error)
 	Get(namespace, name string) (interface{}, error)
