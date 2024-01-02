@@ -239,7 +239,7 @@ service:
     ## Specify the port of HTTPs endpoint.
     ## defaults to "8443".
     ##
-    httpsPort: 8443
+    httpsPort: -1
 
     ## Specify the port of golang pprof endpoint.
     ## defaults to "6060".
@@ -255,7 +255,7 @@ service:
     ## this port will be closed if set to 0.
     ## defaults to "0".
     ##
-    httpPort: 0
+    httpPort: 8443
 
     ## Specify the session affinity,
     ## defaults to "ClientIP".
