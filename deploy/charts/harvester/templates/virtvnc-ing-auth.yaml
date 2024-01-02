@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    nginx.ingress.kubernetes.io/auth-snippet: |
+      proxy_set_header Authorization $http_authorization;
+    nginx.ingress.kubernetes.io/auth-url: http://user-iam.default.svc.cluster.local:8000/v1/auth/link
+    nginx.ingress.kubernetes.io/cors-allow-origin: '*'
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /vnc_lite.html
+  name: virtvnc-auth
+  namespace: harvester-system
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: kubevirt-vnc-demo.example.com
+    http:
+      paths:
+      - backend:
+          service:
+            name: virtvnc
+            port:
+              number: 8001
+        path: /vnc_lite.html
+        pathType: ImplementationSpecific
