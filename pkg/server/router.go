@@ -41,6 +41,8 @@ func (r *Router) Routes(h router.Handlers) http.Handler {
 	m.StrictSlash(true)
 	m.Use(urlbuilder.RedirectRewrite)
 
+	RegisterAggregationRouter(r, m)
+
 	m.Path("/").HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
 		http.Redirect(rw, req, "/dashboard/", http.StatusFound)
 	})
@@ -105,8 +107,6 @@ func (r *Router) Routes(h router.Handlers) http.Handler {
 	}
 
 	m.NotFoundHandler = router.Routes(h)
-
-	RegisterAggregationRouter(r, m)
 
 	return m
 }
