@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: kubevirtlab-kubevirt
+  namespace: default
+spec:
+  endpoints:
+  - honorLabels: true
+    port: metrics
+    scheme: https
+    tlsConfig:
+      insecureSkipVerify: true
+  jobLabel: prometheus.kubevirt.io
+  namespaceSelector:
+    matchNames:
+    - harvester-system
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: kubevirt

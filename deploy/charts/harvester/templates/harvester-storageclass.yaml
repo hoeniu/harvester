@@ -7,6 +7,8 @@ metadata:
   annotations:
     storageclass.kubernetes.io/is-default-class: "true"
 {{- end }}
+  labels:
+    sc/for-volume-use: "true"
 provisioner: driver.longhorn.io
 allowVolumeExpansion: true
 reclaimPolicy: "{{ .Values.storageClass.reclaimPolicy }}"
