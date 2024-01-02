@@ -75,7 +75,10 @@ spec:
         resourceName: virt-operator-validator
         resourceType: ValidatingWebhookConfiguration
         type: strategic
-
+  ## 虚拟机监控
+  monitorAccount: prometheus-k8s
+  monitorNamespace: harvester-system
+  serviceMonitorNamespace: harvester-system
   ## Specify the default configuration of KubeVirt virtual machine.
   ##
   configuration:
