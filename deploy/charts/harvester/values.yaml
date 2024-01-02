@@ -353,7 +353,7 @@ storageClass:
   ## Specify the default Storage Class of harvester-longhorn.
   ## Will be set "false" when upgrading for existing default Storage Class.
   ## defaults to "true".
-  defaultStorageClass: true
+  defaultStorageClass: false
   reclaimPolicy: Delete
   replicaCount: 3
 
