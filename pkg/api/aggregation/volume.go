@@ -65,6 +65,7 @@ func (v *VolumeAggregationHandler) get(namespace, name string) (*Pvc, error) {
 		logrus.Errorf("get pvc error:%v, namespace:%s, name:%s", err, namespace, name)
 		return nil, err
 	}
+	pvc = pvc.DeepCopy()
 	p.PersistentVolumeClaim = *pvc
 	if !isVmVolume(pvc) {
 		return p, nil
@@ -97,6 +98,7 @@ func (v *VolumeAggregationHandler) list(namespace, labelSelectorStr string, limi
 		if !isVmVolume(pvc) {
 			continue
 		}
+		pvc = pvc.DeepCopy()
 		pvc = v.addVmStatusLabel(pvc)
 		data = append(data, &Pvc{
 			MetaApiKind: MetaApiKind{

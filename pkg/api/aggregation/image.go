@@ -58,6 +58,7 @@ func (img *ImageAggregationHandler) get(namespace, name string) (*VmImage, error
 		logrus.Errorf("get image error: %v, namespace:%s, name:%s", err, namespace, name)
 		return nil, err
 	}
+	image = image.DeepCopy()
 	vms, _ := img.listVmByImageLabel(namespace, name)
 	if len(vms) != 0 {
 		image = addImageUsedLabel(image)
@@ -92,6 +93,7 @@ func (img *ImageAggregationHandler) list(namespace, labelSelectorStr string, lim
 
 	var data []*VmImage
 	for _, image := range images {
+		image = image.DeepCopy()
 		vms, _ := img.listVmByImageLabel(image.Namespace, image.Name)
 		if len(vms) != 0 {
 			image = addImageUsedLabel(image)
