@@ -30,9 +30,7 @@ helm install harvester ./harvester --namespace harvester-system \
 kubectl label node <node-name> --overwrite nvidia.com/gpu.workload.config=vm-vgpu
 
 5. 安装kubevirt gpu device plugines
-
-在线方式，需要改镜像nvidia-sandbox-device-plugin-daemonset device-plugin name 镜像
-bj-sm-ai-registry.cn-beijing.cr.aliyuncs.com/ai-deploy/device-plugin/k8s-device-plugins:kubeivrt 
+注意：直接
 
 helm repo add nvidia https://nvidia.github.io/gpu-operator 
 
@@ -40,7 +38,3 @@ helm install --wait --generate-name \
       -n gpu-operator --create-namespace \
       nvidia/gpu-operator \
       --set sandboxWorkloads.enabled=true
-
-离线方式：
-直接使用如下包
-
