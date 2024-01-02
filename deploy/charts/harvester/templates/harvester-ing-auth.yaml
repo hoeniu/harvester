@@ -1,0 +1,22 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    nginx.ingress.kubernetes.io/auth-url: http://user-iam.default.svc.cluster.local:8000/v1/auth/harvester
+    nginx.ingress.kubernetes.io/cors-allow-origin: '*'
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+  name: harvester-auth
+  namespace: harvester-system
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: kubevirt-cubeml-demo1.example.com
+    http:
+      paths:
+      - backend:
+          service:
+            name: harvester
+            port:
+              number: 8443
+        path: /
+        pathType: ImplementationSpecific
