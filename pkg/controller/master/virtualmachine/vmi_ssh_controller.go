@@ -52,13 +52,13 @@ func (c *VMISSHController) SetPasswordSSH(id string, vmi *kubevirtv1.VirtualMach
 			Spec: piperv1beta1.PipeSpec{
 				From: []piperv1beta1.FromSpec{
 					{
-						Username: string(uid)[:9],
+						Username: string(uid)[:8],
 					},
 				},
 				To: piperv1beta1.ToSpec{
-					Host:          vmi.Status.Interfaces[0].IP,
+					Host:          fmt.Sprintf("%s:22", vmi.Status.Interfaces[0].IP),
 					IgnoreHostkey: true,
-					Username:      string(uid)[:9],
+					Username:      string(uid)[:8],
 				},
 			},
 		}
@@ -67,7 +67,7 @@ func (c *VMISSHController) SetPasswordSSH(id string, vmi *kubevirtv1.VirtualMach
 		}
 		toUpdate := vmi.DeepCopy()
 		toUpdate.ObjectMeta.Annotations[PASSWORDSSH] =
-			fmt.Sprintf("ssh %s@%s", string(uid)[:9], toUpdate.Status.Interfaces[0].IP)
+			fmt.Sprintf("ssh %s@%s", string(uid)[:8], toUpdate.Status.Interfaces[0].IP)
 		if _, err := c.vmiClient.Update(toUpdate); err != nil {
 			return vmi, err
 		}
