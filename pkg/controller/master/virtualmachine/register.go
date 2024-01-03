@@ -2,7 +2,7 @@ package virtualmachine
 
 import (
 	"context"
-
+	sshpiper "github.com/tg123/sshpiper/plugin/kubernetes/generated/clientset/versioned"
 	"github.com/harvester/harvester/pkg/config"
 	"github.com/harvester/harvester/pkg/util/resourcequota"
 )
@@ -17,6 +17,8 @@ const (
 	vmControllerManagePVCOwnerControllerName                     = "VMController.ManageOwnerOfPVCs"
 	vmControllerSetHaltIfInsufficientResourceQuotaControllerName = "VMController.SetHaltIfInsufficientResourceQuota"
 	vmiControllerSetHaltIfOccurExceededQuotaControllerName       = "VMIController.StopVMIfExceededQuota"
+	vmiControllerSetPasswordSSHName 		                     = "VMIController.SetPasswordSSH"
+	vmiControllerunSetPasswordSSHName 		                     = "VMIController.unSetPasswordSSH"
 	harvesterUnsetOwnerOfPVCsFinalizer                           = "harvesterhci.io/VMController.UnsetOwnerOfPVCs"
 	oldWranglerFinalizer                                         = "wrangler.cattle.io/VMController.UnsetOwnerOfPVCs"
 )
@@ -77,10 +79,15 @@ func Register(ctx context.Context, management *config.Management, options config
 		pvcCache:            pvcCache,
 		recorder:            recorder,
 	}
+	var vmiSSH = &VMISSHController{
+		vmiClient:           virtualMachineInstanceClient,
+		sshpipClient: sshpiper.NewForConfigOrDie(management.RestConfig),
+	}
 	virtualMachineInstanceClient.OnRemove(ctx, vmiControllerUnsetOwnerOfPVCsControllerName, vmiCtrl.UnsetOwnerOfPVCs)
+	virtualMachineInstanceClient.OnRemove(ctx, vmiControllerunSetPasswordSSHName, vmiSSH.DeletePasswordSSH)
 	virtualMachineInstanceClient.OnChange(ctx, vmiControllerReconcileFromHostLabelsControllerName, vmiCtrl.ReconcileFromHostLabels)
 	virtualMachineInstanceClient.OnChange(ctx, vmiControllerSetHaltIfOccurExceededQuotaControllerName, vmiCtrl.StopVMIfExceededQuota)
-
+    virtualMachineInstanceClient.OnChange(ctx, vmiControllerSetPasswordSSHName, vmiSSH.SetPasswordSSH)
 	// register the vm network controller upon the VMI changes
 	var vmNetworkCtl = &VMNetworkController{
 		vmClient:  vmClient,
