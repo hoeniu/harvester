@@ -110,7 +110,7 @@ func (v *VmSecretAggregationHandler) CreateVMSecret(input *VmSecret) (*v1.Secret
 		},
 		Data: map[string][]byte{
 			"ssh-privatekey": sshPrivateKeyY,
-			"ssh-publickey":  sshPublicKeyY,
+			// "ssh-publickey":  sshPublicKeyY,
 		},
 		Type: "secret",
 	}
