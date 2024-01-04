@@ -121,20 +121,21 @@ func (v *VmSecretAggregationHandler) CreateVMSecret(input *VmSecret) (*v1.Secret
 		return nil, err
 	}
 
-	var publicKeyX string
+	var publicKeyY string
 	if input.Ssh != "" {
-		keypair, err := v.keypair.Get(input.Metadata.Namespace, input.Ssh, metav1.GetOptions{})
+		_, err := v.keypair.Get(input.Metadata.Namespace, input.Ssh, metav1.GetOptions{})
 		if err != nil {
 			logrus.Errorf("get ssh keypair error:%v", err)
 			return nil, err
 		}
-		publicKeyX = keypair.Spec.PublicKey
+		// publicKeyX = keypair.Spec.PublicKey
+		publicKeyY = string(sshPublicKeyY)
 	}
 
 	cloudConfig := &CloudConfig{
 		User:      string(vm.UID)[:8],
 		Password:  input.Password,
-		PublicKey: publicKeyX,
+		PublicKey: publicKeyY,
 	}
 
 	userData, err := parseCloudConfigTemplate(cloudConfig)
