@@ -189,11 +189,16 @@ users:
   - name: {{.User}}
     gecos: {{.User}}
     sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
     groups: users, admin
     lock_passwd: false
     plain_text_passwd: {{.Password}}
     ssh_authorized_keys:
     - {{.PublicKey}}
+
+password: cubeml@123456
+chpasswd: { expire: False }
+ssh_pwauth: True
 
 package_update: true
 packages:
