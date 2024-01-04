@@ -2,7 +2,6 @@ package aggregation
 
 import (
 	"bytes"
-	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"github.com/gorilla/mux"
@@ -110,8 +109,8 @@ func (v *VmSecretAggregationHandler) CreateVMSecret(input *VmSecret) (*v1.Secret
 			OwnerReferences: input.Metadata.OwnerReferences,
 		},
 		Data: map[string][]byte{
-			"ssh-privatekey": []byte(base64.StdEncoding.EncodeToString(sshPrivateKeyY)),
-			"ssh-publickey":  []byte(base64.StdEncoding.EncodeToString(sshPublicKeyY)),
+			"ssh-privatekey": sshPrivateKeyY,
+			"ssh-publickey":  sshPublicKeyY,
 		},
 		Type: "secret",
 	}
@@ -155,7 +154,7 @@ func (v *VmSecretAggregationHandler) CreateVMSecret(input *VmSecret) (*v1.Secret
 		},
 
 		Data: map[string][]byte{
-			"userdata": []byte(base64.StdEncoding.EncodeToString([]byte(userData))),
+			"userdata": []byte(userData),
 		},
 		Type: "secret",
 	}
