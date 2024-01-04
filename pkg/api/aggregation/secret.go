@@ -41,9 +41,9 @@ func (v *VmSecretAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.R
 	}
 	vars := util.EncodeVars(mux.Vars(r))
 	namespace := vars["namespace"]
-	var input *VmSecret
+	var input VmSecret
 	var errMsg string
-	if err := json.NewDecoder(r.Body).Decode(input); err != nil {
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
 		errMsg = err.Error()
 	} else {
 		if namespace != input.Metadata.Namespace {
@@ -55,7 +55,7 @@ func (v *VmSecretAggregationHandler) ServeHTTP(rw http.ResponseWriter, r *http.R
 		util.ResponseErrorWithBody(rw, errResp, errResp.Status)
 		return
 	}
-	data, err := v.CreateVMSecret(input)
+	data, err := v.CreateVMSecret(&input)
 	if err != nil {
 		var status int
 		logrus.Errorf("server http error:%v", err)
