@@ -75,10 +75,15 @@ func (c *VMISSHController) CreateSSHPipe(id string, vmi *kubevirtv1.VirtualMachi
 					},
 				},
 				To: piperv1beta1.ToSpec{
-					Host:             fmt.Sprintf("%s:22", vmi.Status.Interfaces[0].IP),
-					IgnoreHostkey:    true,
-					Username:         username,
-					PrivateKeySecret: *privateKeySecret,
+					Host:          fmt.Sprintf("%s:22", vmi.Status.Interfaces[0].IP),
+					IgnoreHostkey: true,
+					Username:      username,
+					PrivateKeySecret: func() corev1.LocalObjectReference {
+						if privateKeySecret != nil {
+							return *privateKeySecret
+						}
+						return corev1.LocalObjectReference{}
+					}(),
 				},
 			},
 		}
