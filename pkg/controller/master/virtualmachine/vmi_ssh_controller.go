@@ -11,6 +11,7 @@ import (
 	ctlcorev1 "github.com/rancher/wrangler/pkg/generated/controllers/core/v1"
 	"github.com/sirupsen/logrus"
 	corev1 "k8s.io/api/core/v1"
+	"k8s.io/client-go/util/retry"
 	"os"
 	"strings"
 
@@ -91,13 +92,26 @@ func (c *VMISSHController) CreateSSHPipe(id string, vmi *kubevirtv1.VirtualMachi
 			logrus.Errorf("create pipe failed:%v", e)
 			return vmi, e
 		}
-		toUpdate := vmi.DeepCopy()
-		toUpdate.ObjectMeta.Annotations[PASSWORDSSH] =
-			fmt.Sprintf("ssh %s@%s -p %s", username, os.Getenv("PIPE_HOST"), os.Getenv("PIPE_PORT"))
-		if _, err = c.vmiClient.Update(toUpdate); err != nil {
-			logrus.Errorf("update vmi failed:%v", err)
-			return vmi, err
+
+		updateErr := retry.RetryOnConflict(retry.DefaultBackoff, func() (err error) {
+			v, err := c.vmiClient.Get(vmi.Namespace, vmi.Name, metav1.GetOptions{})
+			if err != nil {
+				logrus.Errorf("get vmi error:%v", err)
+				return err
+			}
+
+			if v.Annotations == nil {
+				v.Annotations = make(map[string]string)
+			}
+			v.Annotations[PASSWORDSSH] = fmt.Sprintf("ssh %s@%s -p %s", username, os.Getenv("PIPE_HOST"), os.Getenv("PIPE_PORT"))
+			_, err = c.vmiClient.Update(v)
+			return err
+		})
+		if updateErr != nil {
+			logrus.Errorf("update vmi error:%v", updateErr)
+			return vmi, updateErr
 		}
+
 	}
 	return vmi, nil
 }
