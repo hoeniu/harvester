@@ -93,34 +93,7 @@ func (v *VmSecretAggregationHandler) CreateVMSecret(input *VmSecret) (*v1.Secret
 		}
 		return nil, err
 	}
-
-	sshData, err := GenerateSSHData()
-	if err != nil {
-		logrus.Errorf("generating SSH error:%v", err)
-		return nil, err
-	}
-	sshPrivateKeyY := sshData[SSHPrivateKey]
-	sshPublicKeyY := sshData[SSHPublicKey]
-	// for pipe
-	sshSecret := &v1.Secret{
-		ObjectMeta: metav1.ObjectMeta{
-			Namespace:       input.Metadata.Namespace,
-			Name:            fmt.Sprintf("%s-sshkey-y", vm.Name),
-			OwnerReferences: input.Metadata.OwnerReferences,
-		},
-		Data: map[string][]byte{
-			"ssh-privatekey": sshPrivateKeyY,
-			// "ssh-publickey":  sshPublicKeyY,
-		},
-		Type: "secret",
-	}
-
-	_, err = v.secret.Create(sshSecret)
-	if err != nil {
-		logrus.Errorf("create ssh pipe secret error:%v", err)
-		return nil, err
-	}
-
+	var password string
 	var publicKeyY string
 	if input.Ssh != "" {
 		_, err := v.keypair.Get(input.Metadata.Namespace, input.Ssh, metav1.GetOptions{})
@@ -128,13 +101,46 @@ func (v *VmSecretAggregationHandler) CreateVMSecret(input *VmSecret) (*v1.Secret
 			logrus.Errorf("get ssh keypair error:%v", err)
 			return nil, err
 		}
+
+		sshData, err := GenerateSSHData()
+		if err != nil {
+			logrus.Errorf("generating SSH error:%v", err)
+			return nil, err
+		}
+		sshPrivateKeyY := sshData[SSHPrivateKey]
+		sshPublicKeyY := sshData[SSHPublicKey]
+		// for pipe
+		sshSecret := &v1.Secret{
+			ObjectMeta: metav1.ObjectMeta{
+				Namespace:       input.Metadata.Namespace,
+				Name:            fmt.Sprintf("%s-sshkey-y", vm.Name),
+				OwnerReferences: input.Metadata.OwnerReferences,
+			},
+			Data: map[string][]byte{
+				"ssh-privatekey": sshPrivateKeyY,
+				// "ssh-publickey":  sshPublicKeyY,
+			},
+			Type: "secret",
+		}
+
+		_, err = v.secret.Create(sshSecret)
+		if err != nil {
+			logrus.Errorf("create ssh pipe secret error:%v", err)
+			return nil, err
+		}
 		// publicKeyX = keypair.Spec.PublicKey
 		publicKeyY = string(sshPublicKeyY)
+	} else {
+		password, err = RsaDecrypt(input.Password)
+		if err != nil {
+			logrus.Errorf("rsa decrypt password error:%v", err)
+			return nil, err
+		}
 	}
 
 	cloudConfig := &CloudConfig{
 		User:      string(vm.UID)[:8],
-		Password:  input.Password,
+		Password:  password,
 		PublicKey: publicKeyY,
 	}
 
