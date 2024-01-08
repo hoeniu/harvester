@@ -2,6 +2,7 @@ package aggregation
 
 import (
 	"context"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"net/http"
 	"strings"
 	"time"
@@ -15,10 +16,11 @@ import (
 )
 
 const (
-	SYSTEM  = "harvesterhci.io/system"
-	VOLUME  = "harvesterhci.io/volumeClaimTemplates"
-	ADDRESS = "harvesterhci.io/ipAddress"
-	STORAGE = "harvesterhci.io/storage"
+	SYSTEM      = "harvesterhci.io/system"
+	VOLUME      = "harvesterhci.io/volumeClaimTemplates"
+	ADDRESS     = "harvesterhci.io/ipAddress"
+	STORAGE     = "harvesterhci.io/storage"
+	PASSWORDSSH = "harvesterhci.io/passwordssh"
 )
 
 type VMAggregationHandler struct {
@@ -60,6 +62,7 @@ func (h *VMAggregationHandler) get(namespace string, name string) (*VmInfo, erro
 	if err != nil {
 		return nil, err
 	}
+	vm = vm.DeepCopy()
 	v, _ := h.Assemble(vm)
 
 	vmi, err := h.vmICache.Get(namespace, name)
@@ -98,7 +101,8 @@ func (h *VMAggregationHandler) list(namespace, labelSelectorStr string, limit in
 
 	data := make([]*Vm, 0)
 	for _, vm := range vms {
-		logrus.Info(vm)
+		// logrus.Info(vm)
+		vm = vm.DeepCopy()
 		v, _ := h.Assemble(vm)
 		data = append(data, &Vm{
 			MetaApiKind: MetaApiKind{
@@ -144,13 +148,19 @@ func (h *VMAggregationHandler) Assemble(vm *kubevirtv1.VirtualMachine) (*kubevir
 	vm.ObjectMeta.Labels[STORAGE] = pvc.Spec.Resources.Requests.Storage().String()
 	// 获取ip信息
 	vmi, err := h.vmICache.Get(vm.Namespace, vm.Name)
-	vm.ObjectMeta.Labels["cpu"] = vm.Spec.Template.Spec.Domain.Resources.Limits.Cpu().String()
-	vm.ObjectMeta.Labels["mem"] = vm.Spec.Template.Spec.Domain.Resources.Limits.Memory().String()
 	if err != nil {
+		if apierrors.IsNotFound(err) {
+			return vm, nil
+		}
+		logrus.Errorf("get vmi error:%v", err)
 		return vm, err
 	}
+	vm.ObjectMeta.Labels["cpu"] = vm.Spec.Template.Spec.Domain.Resources.Limits.Cpu().String()
+	vm.ObjectMeta.Labels["mem"] = vm.Spec.Template.Spec.Domain.Resources.Limits.Memory().String()
+
 	if vmi.Status.Interfaces != nil && len(vmi.Status.Interfaces) > 0 {
 		vm.ObjectMeta.Labels[ADDRESS] = vmi.Status.Interfaces[0].IP
+		vm.Annotations[PASSWORDSSH] = vmi.Annotations[PASSWORDSSH]
 	}
 	return vm, nil
 }
@@ -173,8 +183,8 @@ func (h *VMAggregationHandler) getVolume(namespace string, volumes []kubevirtv1.
 			Name: volume.Name,
 			PersistentVolumeClaimInfo: &kubevirtv1.PersistentVolumeClaimInfo{
 				AccessModes: pvc.Spec.AccessModes,
-				Capacity: pvc.Status.Capacity,
-				Requests: pvc.Spec.Resources.Requests,
+				Capacity:    pvc.Status.Capacity,
+				Requests:    pvc.Spec.Resources.Requests,
 			},
 		})
 	}
