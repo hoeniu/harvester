@@ -93,7 +93,7 @@ func (v *VolumeAggregationHandler) list(namespace, labelSelectorStr string, limi
 		}
 	}
 
-	var data []*Pvc
+	var data = make([]*Pvc, 0)
 	for _, pvc := range pvcs {
 		if !isVmVolume(pvc) {
 			continue

@@ -91,7 +91,7 @@ func (img *ImageAggregationHandler) list(namespace, labelSelectorStr string, lim
 		}
 	}
 
-	var data []*VmImage
+	var data = make([]*VmImage, 0)
 	for _, image := range images {
 		image = image.DeepCopy()
 		vms, _ := img.listVmByImageLabel(image.Namespace, image.Name)
