@@ -85,6 +85,17 @@ func (img *ImageAggregationHandler) list(namespace, labelSelectorStr string, lim
 		return nil, err
 	}
 
+	defaultImages := make([]*v1beta1.VirtualMachineImage, 0)
+	if namespace != "default" {
+		defaultImages, err = img.vmImageCache.List("default", labels.Everything())
+		if err != nil {
+			logrus.Errorf("error list images:%v", err)
+			return nil, err
+		}
+	}
+
+	images = append(images, defaultImages...)
+
 	if limit != 0 {
 		if limit <= len(images) {
 			images = images[:limit]
