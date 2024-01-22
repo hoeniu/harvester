@@ -5,12 +5,13 @@ metadata:
     nginx.ingress.kubernetes.io/auth-url: http://user-iam.default.svc.cluster.local:8000/v1/auth/harvester
     nginx.ingress.kubernetes.io/cors-allow-origin: '*'
     nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$1
   name: harvester-auth
   namespace: harvester-system
 spec:
   ingressClassName: nginx
   rules:
-  - host: kubevirt-cubeml-demo1.example.com
+  - host: cubeml-demo.example.com
     http:
       paths:
       - backend:
@@ -18,5 +19,5 @@ spec:
             name: harvester
             port:
               number: 8443
-        path: /
+        path: /kubevirt/(.*)
         pathType: ImplementationSpecific
