@@ -6,7 +6,7 @@ platform:
   openshift: false
 
 nfd:
-  enabled: true
+  enabled: false
   nodefeaturerules: false
 
 # deprecated: use PodSecurityAdmission (PSA) controls instead
@@ -123,7 +123,7 @@ mig:
   strategy: single
 
 driver:
-  enabled: true
+  enabled: false
   nvidiaDriverCRD:
     enabled: false
     deployDefaultCR: true
@@ -229,7 +229,7 @@ toolkit:
   installDir: "/usr/local/nvidia"
 
 devicePlugin:
-  enabled: true
+  enabled: false
   repository: nvcr.io/nvidia
   image: k8s-device-plugin
   version: v0.14.3-ubi8
@@ -294,7 +294,7 @@ dcgm:
   resources: {}
 
 dcgmExporter:
-  enabled: true
+  enabled: false
   repository: nvcr.io/nvidia/k8s
   image: dcgm-exporter
   version: 3.3.0-3.2.0-ubuntu22.04
@@ -321,7 +321,7 @@ dcgmExporter:
     #   action: replace
 
 gfd:
-  enabled: true
+  enabled: false
   repository: nvcr.io/nvidia
   image: gpu-feature-discovery
   version: v0.8.2-ubi8
@@ -335,7 +335,7 @@ gfd:
   resources: {}
 
 migManager:
-  enabled: true
+  enabled: false
   repository: nvcr.io/nvidia/cloud-native
   image: k8s-mig-manager
   version: v0.5.5-ubuntu20.04
@@ -392,7 +392,7 @@ vgpuManager:
         value: "false"
 
 vgpuDeviceManager:
-  enabled: true
+  enabled: false
   repository: nvcr.io/nvidia/cloud-native
   image: vgpu-device-manager
   version: "v0.2.4"
@@ -472,7 +472,7 @@ ccManager:
   resources: {}
 
 node-feature-discovery:
-  enableNodeFeatureApi: true
+  enableNodeFeatureApi: false
   gc:
     enable: true
     replicaCount: 1
